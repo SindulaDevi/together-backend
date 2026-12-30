@@ -2,6 +2,7 @@
 package com.together.backend.config;
 
 import org.springframework.context.annotation.Bean;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.together.backend.filter.JwtAuthenticationFilter;
 
+import org.springframework.beans.factory.annotation.Value;
+import java.util.Arrays;
+
 import java.util.List;
 
 import org.springframework.web.cors.CorsConfiguration;
@@ -23,7 +27,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
+    
+    @Value("${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}")
+    private String allowedOrigins;
+    
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
@@ -78,7 +85,9 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-            List.of("http://localhost:5173")
+        		Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .toList()
         );
 
         configuration.setAllowedMethods(
